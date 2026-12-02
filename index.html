@@ -26,6 +26,23 @@ input, button {
 }
 button { margin-top: 16px; cursor: pointer; }
 #message { min-height: 1.5em; }
+
+/* Стили для новой кнопки Flutter */
+.flutter-btn {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  background-color: #02569B; /* Фирменный синий цвет Flutter */
+  color: white;
+  padding: 12px;
+  border-radius: 4px;
+  font-weight: bold;
+  margin-top: 24px;
+  transition: background-color 0.2s;
+}
+.flutter-btn:hover {
+  background-color: #01447A;
+}
  </style>
 </head>
 <body>
@@ -64,6 +81,11 @@ button { margin-top: 16px; cursor: pointer; }
 </div>
  </form>
 <p id="message" role="status" aria-live="polite"></p>
+
+<!-- НОВАЯ КНОПКА ДЛЯ ПЕРЕХОДА ВО FLUTTER -->
+<!-- Замените https://lqwyt.github.io/ на актуальный адрес вашего Flutter-приложения -->
+<a href="https://lqwyt.github.io/" class="flutter-btn">Перейти в приложение Flutter</a>
+
 <script type="module">
 import { createClient } from
 "https://esm.sh/@supabase/supabase-js@2";
@@ -128,33 +150,29 @@ loginForm.addEventListener("submit", async (event) => {
 
 });
 
-// Функция должна быть доступна глобально или вызываться из обработчика
 async function loginWithProvider(provider) {
-  console.log('Попытка входа через:', provider); // <-- Добавьте это для проверки
+  console.log('Попытка входа через:', provider);
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: provider,
     options: {
-      // Убедитесь, что здесь точно указан ваш локальный адрес с портом
+      // Не забудьте поменять этот адрес на ваш реальный URL (например, GitHub Pages), 
+      // когда будете выкладывать сайт в интернет
       redirectTo: 'http://127.0.0.1:5500/index.html' 
     }
   });
 
   if (error) {
     console.error('Ошибка OAuth:', error);
-    // Выведите ошибку на страницу, чтобы её было видно
     document.getElementById('message').textContent = `Ошибка: ${error.message}`;
   } else {
     console.log('Перенаправление на:', data.url);
   }
 }
-// 2. Привязываем кнопки по их ID
+
 document.getElementById('btn-google').addEventListener('click', () => loginWithProvider('google'));
 document.getElementById('btn-github').addEventListener('click', () => loginWithProvider('github'));
 document.getElementById('btn-apple').addEventListener('click', () => loginWithProvider('apple'));
-
-// Привязка кнопки (если вы не используете onclick в HTML)
-// document.getElementById('github-btn').addEventListener('click', () => loginWithProvider('github'));
  </script>
 </body>
 </html>
