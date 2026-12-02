@@ -20,7 +20,7 @@ jobs:
           cache: true
       # 4. flutter create Web (результат появится в build/web)
       - name: Build Web
-        run: flutter create .
+        run: flutter create . --project-name lqwyt_github_io
       # 3. Получаем зависимости
       - name: Install dependencies
         run: flutter pub get
