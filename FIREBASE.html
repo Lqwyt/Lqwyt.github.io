@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Регистрация и вход с Firebase</title>
+<style>
+body { max-width: 400px; margin: 40px auto; padding: 0 16px; font: 16px system-ui, sans-serif; }
+form { margin-bottom: 24px; padding: 16px; border: 1px solid #ddd; border-radius: 8px; }
+label { display: block; margin: 12px 0 5px; }
+input, button { box-sizing: border-box; width: 100%; padding: 10px; font: inherit; }
+button { margin-top: 16px; cursor: pointer; }
+#message { min-height: 1.5em; }
+.flutter-btn {
+  display: block; text-align: center; text-decoration: none;
+  background-color: #02569B; color: white; padding: 12px;
+  border-radius: 4px; font-weight: bold; margin-top: 24px;
+}
+</style>
+</head>
+<body>
+<h1>Аккаунт</h1>
+
+<form id="register-form">
+  <h2>Регистрация</h2>
+  <label for="register-name">Имя</label>
+  <input id="register-name" required>
+
+  <label for="register-email">Email</label>
+  <input id="register-email" type="email" required>
+
+  <label for="register-password">Пароль</label>
+  <input id="register-password" type="password" required>
+
+  <button type="submit">Зарегистрироваться</button>
+</form>
+
+<form id="login-form">
+  <h2>Вход</h2>
+  <label for="login-email">Email</label>
+  <input id="login-email" type="email" required>
+
+  <label for="login-password">Пароль</label>
+  <input id="login-password" type="password" required>
+
+  <button type="submit">Войти</button>
+  
+  <div style="margin-top: 24px; text-align: center;">
+    <p>Или войдите с помощью:</p>
+    <button type="button" id="btn-google" style="margin-bottom: 8px; background: #db4437; color: white; border: none;">Войти с Google</button>
+    <button type="button" id="btn-github" style="margin-bottom: 8px; background: #24292e; color: white; border: none;">Войти с GitHub</button>
+    <button type="button" id="btn-apple" style="margin-bottom: 8px; background: #000; color: white; border: none;">Войти с Apple</button>
+  </div>
+</form>
+
+<p id="message" role="status" aria-live="polite"></p>
+
+<a href="https://lqwyt.github.io/build/web/" class="flutter-btn">Перейти в приложение Flutter</a>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { 
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, 
+  signInWithPopup, GoogleAuthProvider, GithubAuthProvider, OAuthProvider, updateProfile 
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCncx2w_osG3AdzTaADFTgY_Lx1_Trfi3Y",
+  authDomain: "lqwyt-66392.firebaseapp.com",
+  projectId: "lqwyt-66392",
+  appId: "1:923526233259:web:cc3d39e9f84af63a268bee"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const message = document.querySelector("#message");
+
+document.querySelector("#register-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  message.textContent = "";
+  const name = document.querySelector("#register-name").value.trim();
+  const email = document.querySelector("#register-email").value.trim();
+  const password = document.querySelector("#register-password").value;
+
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(cred.user, { displayName: name });
+    message.textContent = `Регистрация успешна, ${name}!`;
+  } catch (err) {
+    message.textContent = `Ошибка: ${err.message}`;
+  }
+});
+
+document.querySelector("#login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  message.textContent = "";
+  const email = document.querySelector("#login-email").value.trim();
+  const password = document.querySelector("#login-password").value;
+
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email, password);
+    message.textContent = `Вы вошли как ${cred.user.displayName || "Пользователь"}`;
+  } catch (err) {
+    message.textContent = `Ошибка: ${err.message}`;
+  }
+});
+
+async function loginWithProvider(providerName) {
+  let provider = providerName === 'google' ? new GoogleAuthProvider() 
+               : providerName === 'github' ? new GithubAuthProvider() 
+               : new OAuthProvider('apple.com');
+  try {
+    const result = await signInWithPopup(auth, provider);
+    message.textContent = `Вы вошли как ${result.user.displayName || 'Пользователь'}`;
+    window.location.href = "https://lqwyt.github.io/build/web/";
+  } catch (err) {
+    message.textContent = `Ошибка OAuth: ${err.message}`;
+  }
+}
+
+document.getElementById('btn-google').addEventListener('click', () => loginWithProvider('google'));
+document.getElementById('btn-github').addEventListener('click', () => loginWithProvider('github'));
+document.getElementById('btn-apple').addEventListener('click', () => loginWithProvider('apple'));
+</script>
+</body>
+</html>
