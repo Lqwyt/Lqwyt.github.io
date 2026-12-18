@@ -1,6 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'firebase_options.dart'; // Этот файл создается автоматически после настройки Firebase CLI
 
-void main() {
+void main() async {
+    WidgetsFlutterBinding.ensureInitialized();
+  
+  // 1. Сначала инициализируем Firebase
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // 2. Вставляем ваш код для настройки уведомлений
+  await FirebaseMessaging.instance
+      .requestPermission(provisional: true);
+
+  final messaging = FirebaseMessaging.instance;
+
+  messaging.onRegistered
+      .listen((String installationId) {
+        print("FID:" + installationId); // Выводим FID в консоль
+      })
+      .onError((err) {
+        print("Ошибка регистрации: $err");
+      });
+
+  await messaging.register(
+    vapidKey: "BIoSmrdrtBFSsmUqS87jOw5x6TQtzeCh9MfAkNfAzcMoHR4C9iqDq5YtTr1fK2Oxp9HzwOxEDQoIGbp9hbRfqZQ",
+  );
+
   runApp(const MyApp());
 }
 
