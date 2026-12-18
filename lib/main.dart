@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'firebase_options.dart'; // Этот файл создается автоматически после настройки Firebase CLI
+import 'package:firebase_database/firebase_database.dart';
+import 'package:firebase_auth/firebase_auth.dart'; // 1. Импортируем FirebaseAuth
 
 void main() async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -17,13 +19,33 @@ void main() async {
 
   final messaging = FirebaseMessaging.instance;
 
-messaging.onRegistered
-      .listen((String installationId) {
-        print("FID:" + installationId); // Выводим FID
-      })
-      .onError((err) {
+  // Слушаем регистрацию FID
+  messaging.onRegistered.listen((String installationId) {
+    print("FID получен: $installationId");
+
+    // 2. Слушаем состояние авторизации. Как только сессия восстановится:
+    FirebaseAuth.instance.authStateChanges().listen((User? user) async {
+      if (user != null) {
+        final DatabaseReference dbRef = FirebaseDatabase.instance.ref();
         
-      });
+        // 3. Сохраняем FID в ветку конкретного пользователя по его UID
+        await dbRef
+            .child('users')
+            .child(user.uid)
+            .child('devices')
+            .child(installationId)
+            .set({
+              'fid': installationId,
+              'platform': 'web',
+              'updatedAt': ServerValue.timestamp,
+            });
+        
+        print("FID успешно привязан к пользователю ${user.uid} в Realtime Database!");
+      } else {
+        print("Пользователь еще не вошел в систему.");
+      }
+    });
+  });
 
 
   await messaging.register(
