@@ -16,6 +16,13 @@ button { margin-top: 16px; cursor: pointer; }
   background-color: #02569B; color: white; padding: 12px;
   border-radius: 4px; font-weight: bold; margin-top: 24px;
 }
+/* Стили для чата */
+#messages-container {
+  border: 1px solid #ddd; padding: 12px; height: 180px; 
+  overflow-y: auto; margin-bottom: 12px; border-radius: 6px;
+  background: #fafafa;
+}
+.chat-msg { padding: 4px 0; border-bottom: 1px dashed #eee; font-size: 0.9em; }
 </style>
 </head>
 <body>
@@ -53,6 +60,14 @@ button { margin-top: 16px; cursor: pointer; }
   </div>
 </form>
 
+<!-- Форма отправки и контейнер сообщений -->
+<form id="chat-form">
+  <h2>Обсуждение</h2>
+  <div id="messages-container"></div>
+  <input id="chat-input" placeholder="Напишите сообщение..." required>
+  <button type="submit">Отправить</button>
+</form>
+
 <p id="message" role="status" aria-live="polite"></p>
 
 <a href="https://lqwyt.github.io/build/web/" class="flutter-btn">Перейти в приложение Flutter</a>
@@ -63,17 +78,22 @@ import {
   getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, 
   signInWithPopup, GoogleAuthProvider, GithubAuthProvider, OAuthProvider, updateProfile 
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getDatabase, ref, push, set, onChildAdded } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCncx2w_osG3AdzTaADFTgY_Lx1_Trfi3Y",
   authDomain: "lqwyt-66392.firebaseapp.com",
   projectId: "lqwyt-66392",
+  databaseURL: "https://lqwyt-66392-default-rtdb.firebaseio.com",
   appId: "1:923526233259:web:cc3d39e9f84af63a268bee"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const message = document.querySelector("#message");
+const db = getDatabase(app);
+
+const messagesContainer = document.querySelector("#messages-container");
 
 document.querySelector("#register-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -121,6 +141,50 @@ async function loginWithProvider(providerName) {
 document.getElementById('btn-google').addEventListener('click', () => loginWithProvider('google'));
 document.getElementById('btn-github').addEventListener('click', () => loginWithProvider('github'));
 document.getElementById('btn-apple').addEventListener('click', () => loginWithProvider('apple'));
+
+function listenToMessages() {
+  const messagesListRef = ref(db, "messages");
+  
+  onChildAdded(messagesListRef, (snapshot) => {
+    const messageData = snapshot.val();
+    const msgElement = document.createElement("div");
+    msgElement.className = "chat-msg";
+    
+    const time = new Date(messageData.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    msgElement.textContent = `[${time}] ${messageData.text}`;
+    
+    messagesContainer.appendChild(msgElement);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight; // Прокрутка вниз
+  });
+}
+
+function sendMessage(messageText) {
+  const messagesListRef = ref(db, "messages");
+  const newMessageRef = push(messagesListRef);
+  
+  set(newMessageRef, {
+    text: messageText,
+    timestamp: Date.now()
+  }).then(() => {
+    console.log("Сообщение успешно записано!");
+  }).catch((error) => {
+    console.error("Ошибка при записи: ", error);
+  });
+}
+
+// Слушатель отправки формы чата
+document.querySelector("#chat-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const chatInput = document.querySelector("#chat-input");
+  const text = chatInput.value.trim();
+  if (text) {
+    sendMessage(text);
+    chatInput.value = ""; // Очищаем поле ввода
+  }
+});
+
+// Запускаем прослушивание сообщений при загрузке страницы
+listenToMessages();
 </script>
 </body>
 </html>
