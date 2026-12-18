@@ -36,6 +36,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   firebase_core: 
   firebase_messaging:  # Добавьте эту строку
+  firebase_database:
+  firebase_auth:
   flutter_web_plugins:
     sdk: flutter
 dev_dependencies:
