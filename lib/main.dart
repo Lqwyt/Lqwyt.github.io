@@ -17,23 +17,13 @@ void main() async {
 
   final messaging = FirebaseMessaging.instance;
 
-messaging.onRegistered.listen((String installationId) async {
-  final currentUserId = FirebaseAuth.instance.currentUser?.uid;
-
-  if (currentUserId != null) {
-    // Сохраняем FID в коллекцию пользователя в Firestore
-    await FirebaseFirestore.instance
-        .collection('users')
-        .doc(currentUserId)
-        .collection('devices')
-        .doc(installationId)
-        .set({
-          'fid': installationId,
-          'platform': 'web', // или 'android' / 'ios'
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-  }
-});
+messaging.onRegistered
+      .listen((String installationId) {
+        print("FID:" + installationId); // Выводим FID
+      })
+      .onError((err) {
+        
+      });
 
 
   await messaging.register(
