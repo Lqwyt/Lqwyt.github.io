@@ -48,6 +48,7 @@ class DefaultFirebaseOptions {
     authDomain: 'lqwyt-66392.firebaseapp.com',
     storageBucket: 'lqwyt-66392.firebasestorage.app',
     measurementId: 'G-NWBYS4R8QL',
+      databaseURL: 'https://lqwyt-66392-default-rtdb.firebaseio.com', 
   );
 
   static const FirebaseOptions android = FirebaseOptions(
@@ -56,6 +57,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '923526233259',
     projectId: 'lqwyt-66392',
     storageBucket: 'lqwyt-66392.firebasestorage.app',
+      databaseURL: 'https://lqwyt-66392-default-rtdb.firebaseio.com', 
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
@@ -65,6 +67,7 @@ class DefaultFirebaseOptions {
     projectId: 'lqwyt-66392',
     storageBucket: 'lqwyt-66392.firebasestorage.app',
     iosBundleId: 'com.example.flutterApplication1',
+      databaseURL: 'https://lqwyt-66392-default-rtdb.firebaseio.com', 
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -74,6 +77,7 @@ class DefaultFirebaseOptions {
     projectId: 'lqwyt-66392',
     storageBucket: 'lqwyt-66392.firebasestorage.app',
     iosBundleId: 'com.example.flutterApplication1',
+      databaseURL: 'https://lqwyt-66392-default-rtdb.firebaseio.com', 
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
@@ -84,5 +88,6 @@ class DefaultFirebaseOptions {
     authDomain: 'lqwyt-66392.firebaseapp.com',
     storageBucket: 'lqwyt-66392.firebasestorage.app',
     measurementId: 'G-S6J4G38WTG',
+      databaseURL: 'https://lqwyt-66392-default-rtdb.firebaseio.com', 
   );
 }
